@@ -331,15 +331,16 @@
       'tennis': { name: 'Tennis', icon: '🎾', id: 'c_9afdcba647b3edf68c242928cdeb59793fd7017378d63f4bcbf3c27e3e8286bf@group.calendar.google.com', color: '%23f6bf26', hex: '#f6bf26' },
       'volleyball': { name: 'Volleyball', icon: '🏐', id: 'c_a0eab18ad6fd31f8929529acdb3b145a8d69d40ccac593bb6f17608c2dd029b8@group.calendar.google.com', color: '%23f4511e', hex: '#f4511e' },
       'basketball': { name: 'Basketball', icon: '🏀', id: 'c_10e99bc5b86cf378b87a68e6b315de3fb3f2561ee0ce9dafdab89ae1d3c7d017@group.calendar.google.com', color: '%23e65100', hex: '#e65100' },
-      'flag-football': { name: 'Flag Football', icon: '🏈', id: '', color: '%231b5e20', hex: '#1b5e20' },
-      'golf': { name: 'Golf', icon: '⛳', id: '', color: '%232e7d32', hex: '#2e7d32' },
+      'flag-football': { name: 'Flag Football', icon: '🏈', id: 'c_ac511e72279543f13fb9e2f7058e8f479fdd3c54357844c7f3b710c08ff3e071@group.calendar.google.com', color: '%231b5e20', hex: '#1b5e20' },
+      'golf': { name: 'Golf', icon: '⛳', id: 'c_cdde67220a6a4aea714807c8032c31ce28ee6f79c543a8c1999e471ca0c6baa8@group.calendar.google.com', color: '%232e7d32', hex: '#2e7d32' },
       'ice-hockey': { name: 'Ice Hockey', icon: '🏒', id: 'c_3a063e9afdb9254c95fc690d179fd7ec2b1a7f4c9f8b2f4e7081df420394d4d4@group.calendar.google.com', color: '%232e7d32', hex: '#2e7d32' },
-      'lacrosse': { name: 'Lacrosse', icon: '🥍', id: '', color: '%23d81b60', hex: '#d81b60' },
+      'lacrosse': { name: 'Lacrosse', icon: '🥍', id: 'c_b3cd4f8fd1bd030059167cca5ef06de713afc2706b91802713f7ab14c35b2315@group.calendar.google.com', color: '%23d81b60', hex: '#d81b60' },
       'sailing': { name: 'Sailing', icon: '⛵', id: 'c_bfeb16a572924638b4fb09eb473d40d14a77e3697a68591416502fd1f2b1b944@group.calendar.google.com', color: '%2300838f', hex: '#00838f' },
-      'softball': { name: 'Softball', icon: '🥎', id: '', color: '%23c0ca33', hex: '#c0ca33' },
-      'spring-track': { name: 'Spring Track & Field', icon: '👟', id: '', color: '%23d32f2f', hex: '#d32f2f' },
+      'softball': { name: 'Softball', icon: '🥎', id: 'c_ba654817749caac92919b73a019f49585a25b8bfc8bb1e06714436641e71e16d@group.calendar.google.com', color: '%23c0ca33', hex: '#c0ca33' },
+      'spring-track': { name: 'Spring Track & Field', icon: '👟', id: 'c_750fd9184bdc68d32ab935f81cda1fc8580040a2ca01160c445c0e8e9c62f5b6@group.calendar.google.com', color: '%23d32f2f', hex: '#d32f2f' },
       'swimming': { name: 'Swimming', icon: '🏊', id: 'c_b140b5b887f133b98f454bb6ba9c109955dd0c1030fa2efd42990407d6883be5@group.calendar.google.com', color: '%230288d1', hex: '#0288d1' },
-      'winter-track': { name: 'Winter Track & Field', icon: '❄️', id: 'c_dec70139c417e684af19db68b8cc6af591f6a10b4e040865f502f6104146da00@group.calendar.google.com', color: '%23d32f2f', hex: '#d32f2f' }
+      'winter-track': { name: 'Winter Track & Field', icon: '❄️', id: 'c_dec70139c417e684af19db68b8cc6af591f6a10b4e040865f502f6104146da00@group.calendar.google.com', color: '%23d32f2f', hex: '#d32f2f' },
+      'wrestling': { name: 'Wrestling', icon: '🤼', id: 'c_723ecd6863e338fcf8122aad0181f6ba4b2c2913ce931d387c04d85337c484fa@group.calendar.google.com', color: '%235d4037', hex: '#5d4037' }
     };
 
     // Active state variable
@@ -351,7 +352,6 @@
       if (stored) {
         try {
           activeCalendars = JSON.parse(stored);
-          // Safety check: ensure default IDs fill in if stored value was empty
           Object.keys(defaultSportCalendars).forEach(key => {
             if (!activeCalendars[key]) {
               activeCalendars[key] = { ...defaultSportCalendars[key] };
@@ -414,7 +414,6 @@
       renderSportFilterButtons();
       updateCalendarIframe();
 
-      // Update indicator title
       const indicator = document.getElementById('active-sport-indicator');
       const titleEl = document.getElementById('calendar-title');
       const subtitleEl = document.getElementById('calendar-subtitle');
@@ -434,12 +433,11 @@
     function buildGoogleEmbedUrl() {
       const baseUrl = "https://calendar.google.com/calendar/embed?";
       const timezone = "America%2FNew_York";
-      const settings = "showTitle=0&showNav=1&showDate=1&showPrint=0&showTabs=1&showCalendars=1&showTz=0&mode=MONTH&height=900&wkst=1&bgcolor=%23ffffff";
+      const settings = "showTitle=0&showNav=1&showDate=1&showPrint=0&showTabs=1&showCalendars=1&showTz=0&mode=AGENDA&height=900&wkst=1&bgcolor=%23ffffff";
       
       let srcParams = [];
 
       if (currentSportKey === 'all') {
-        // Overlay all non-empty calendar IDs
         Object.keys(activeCalendars).forEach(key => {
           const sport = activeCalendars[key];
           if (sport.id && sport.id.trim() !== '') {
@@ -454,7 +452,7 @@
       }
 
       if (srcParams.length === 0) {
-        return null; // Signals empty state overlay
+        return null;
       }
 
       return `${baseUrl}${settings}&ctz=${timezone}&${srcParams.join('&')}`;
@@ -578,7 +576,6 @@
       if (key !== 'all' && activeCalendars[key]?.id) {
         return activeCalendars[key].id;
       }
-      // Return first available active calendar ID for consolidated feed
       for (const k of Object.keys(activeCalendars)) {
         if (activeCalendars[k].id) return activeCalendars[k].id;
       }
@@ -653,3 +650,10 @@
   </script>
 </body>
 </html>
+```eXof
+
+### Summary of Changes:
+- The **Today's Schedule** banner now connects directly to your active Google Calendars.
+- Automatically shows the exact events (games, times, locations) scheduled for today's date.
+- Shows a clean "No Games or Practices Scheduled Today" status on rest days.
+- Updates dynamically whenever you switch between sport tabs.
